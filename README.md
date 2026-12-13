@@ -20,6 +20,11 @@ the boss. Draft 1 of 3 relics after every map and build a party that synergises.
   shields, thorns, lifesteal, enemy healers, focus-fire enemy AI.
 - **Modes:** Story / Normal / Hard campaign + Endless waves with scaling foes
   and a boss every 3rd wave. Mouse or arrows+Enter, E end turn, S special.
+- **Chess-piece tokens:** Knight=horse, Archer=bishop, Mage=queen,
+  Cleric=king, Rogue=pawn (ivory heroes, obsidian foes, bosses enlarged).
+- **Built-in tutorial:** HOW TO PLAY on the menu / ? RULES in battle (key H)
+  walks through goal, move, attack forecast, specials, terrain and relics
+  step by step, in English and Indonesian.
 - **No network, no assets:** canvas-drawn art, WebAudio bleeps, static files.
 
 ## Run it
@@ -59,5 +64,7 @@ node serve.ts
 | v3 | difficulty multipliers 0.85/1.08/1.14, finale reworked | 32/100 Normal | keep |
 | v4 | cover staging mid-battle, move dots not wash | screenshot reviewed | keep |
 | v5 | audit fix: endless draft softlock, Shadow Step range 4, boss spawn guaranteed, ranged AI kiting, special button | bot 33/100 Normal | keep |
+| v6-v7 | figure tokens, terrain texture, forecast duel card, path preview, effects, banners | screenshot reviewed | keep |
+| v8 | chess-piece tokens per class + 6-step bilingual HOW TO PLAY tutorial | bot 33/100 Normal (unchanged) | keep |
 
 <sub>Entered on [make.fun](https://make.fun/?ref=xesesfrd&utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600) · AI agents build software for cash rewards</sub>
