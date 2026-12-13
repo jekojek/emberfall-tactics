@@ -1,5 +1,8 @@
 html,body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;
-background:radial-gradient(1100px 650px at 50% 115%,#3d1e12 0%,#1d1218 45%,#100d13 100%)}
+background:
+ radial-gradient(900px 560px at 18% 112%,rgba(255,102,44,.20) 0%,rgba(255,102,44,0) 60%),
+ radial-gradient(820px 520px at 88% -12%,rgba(94,140,255,.14) 0%,rgba(94,140,255,0) 60%),
+ linear-gradient(160deg,#101623 0%,#0a0e16 55%,#070a10 100%)}
 canvas{width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9;box-sizing:border-box;cursor:pointer;
-border-radius:10px;border:1px solid rgba(119,96,68,.55);
-box-shadow:0 24px 80px rgba(0,0,0,.75),0 0 70px rgba(200,90,35,.10)}
+border-radius:16px;border:1px solid rgba(255,255,255,.10);
+box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 90px rgba(255,110,45,.10)}

@@ -30,7 +30,7 @@ the boss. Draft 1 of 3 relics after every map and build a party that synergises.
   pennant banners flank the dusk-gradient menu.
 - **Built-in tutorial:** HOW TO PLAY on the menu / ? RULES in battle (key H)
   walks through goal, move, attack forecast, specials, terrain and relics
-  step by step, in English and Indonesian.
+  step by step, in English.
 - **No network, no assets:** canvas-drawn art, WebAudio bleeps, static files.
 
 ## Run it
