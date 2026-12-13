@@ -159,7 +159,8 @@ function drawTile(x,y){
 function pieceKind(kind){
   return {knight:'knight',rider:'knight',archer:'bishop',slinger:'bishop',
     acolyte:'bishop',mage:'queen',hexer:'queen',pyrequeen:'queen',
-    cleric:'king',warlord:'king',emberking:'king',brute:'rook'}[kind]||'pawn'}
+    cleric:'king',warlord:'king',emberking:'king',brute:'rook',paladin:'rook',
+    lancer:'knight',druid:'bishop'}[kind]||'pawn'}
 function drawFigure(u,px,py,s=1){
   const hero=u.side==='hero',boss=!!u.boss;
   const flip=hero?1:-1; // heroes face right, foes face left
@@ -266,6 +267,15 @@ function drawFigure(u,px,py,s=1){
     ctx.ellipse(-6,-14,2.6,5.5,0.25,0,7);ctx.fill();
   }
   ctx.restore();
+  if(u.kind==='lancer'){ctx.strokeStyle='#e8edf2';ctx.lineWidth=2.6;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(flip*10,8);ctx.lineTo(flip*20,-24);ctx.stroke();
+    ctx.fillStyle=u.color;ctx.beginPath();ctx.moveTo(flip*20,-30);
+    ctx.lineTo(flip*15,-20);ctx.lineTo(flip*23,-19);ctx.fill()}
+  if(u.kind==='paladin'){ctx.fillStyle=u.color;ctx.strokeStyle=edge;ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(flip*13,-10);ctx.lineTo(flip*21,-7);ctx.lineTo(flip*20,5);
+    ctx.quadraticCurveTo(flip*17,10,flip*13,7);ctx.closePath();ctx.fill();ctx.stroke()}
+  if(u.kind==='druid'){ctx.fillStyle='#7fd069';ctx.save();ctx.translate(flip*11,-24);
+    ctx.rotate(flip*0.7);ctx.beginPath();ctx.ellipse(0,0,7,3.4,0,0,7);ctx.fill();ctx.restore()}
   // rim light on the lit side
   ctx.strokeStyle='rgba(255,246,220,0.35)';ctx.lineWidth=1.4;ctx.beginPath();
   ctx.moveTo(-15,15);ctx.quadraticCurveTo(-10,9,-8.5,3);ctx.stroke();
@@ -312,6 +322,26 @@ function corners(x,y,w,h,color,lw=3.4,len=15){
   for(const [cx,cy,sx,sy] of [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]){
     ctx.moveTo(cx+sx*len,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+sy*len)}
   ctx.stroke()}
+function drawDuskBanners(){
+  // dusk pennant banners flanking the scene (ATM pattern: banner + dusk palette)
+  for(const [bx,flip] of [[86,1],[1194,-1]]){
+    ctx.save();ctx.translate(bx,0);
+    ctx.fillStyle='#3a2a1a';ctx.fillRect(-3,0,6,196);
+    ctx.fillStyle='#e8b34b';ctx.beginPath();ctx.arc(0,10,7,0,7);ctx.fill();
+    const g=ctx.createLinearGradient(0,18,0,210);
+    g.addColorStop(0,'#5e2a4a');g.addColorStop(0.55,'#8a2f3a');g.addColorStop(1,'#c95a1e');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-34,20);ctx.lineTo(34,20);
+    ctx.lineTo(34,168);ctx.lineTo(0,206);ctx.lineTo(-34,168);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,205,110,0.85)';ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle='rgba(255,224,130,0.5)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(-27,28);ctx.lineTo(27,28);ctx.lineTo(27,162);
+    ctx.lineTo(0,193);ctx.lineTo(-27,162);ctx.closePath();ctx.stroke();
+    ctx.fillStyle='#ffd54f';ctx.save();ctx.translate(0,86);ctx.rotate(Math.PI/4);
+    ctx.fillRect(-15,-15,30,30);ctx.restore();
+    ctx.fillStyle='#5e2a4a';ctx.save();ctx.translate(0,86);ctx.rotate(Math.PI/4);
+    ctx.fillRect(-8,-8,16,16);ctx.restore();
+    ctx.fillStyle='#ffe082';ctx.beginPath();ctx.arc(0,86,4.5,0,7);ctx.fill();
+    ctx.restore()}}
 function drawBattle(){
   // title with gradient + rule
   const tg=ctx.createLinearGradient(36,0,560,0);
@@ -479,22 +509,23 @@ function drawPanel(){
     X+432,137,13,'#cbb489',false,'right','system-ui');
   const order=[...state.units.filter(u=>u.hp>0)]
     .sort((a,b)=>(a.side===b.side?b.move-a.move:a.side==='hero'?-1:1));
-  order.slice(0,13).forEach((u,i)=>{
-    const ry=152+i*21;
+  const rowH=order.length>13?16.5:21;
+  order.slice(0,17).forEach((u,i)=>{
+    const ry=152+i*rowH;
     ctx.fillStyle=u.boss?'rgba(255,64,90,0.16)':
       (u.side==='hero'?'rgba(255,213,79,0.06)':'rgba(255,255,255,0.03)');
-    rr(X+12,ry-14,428,20,6);ctx.fill();
+    rr(X+12,ry-13,428,rowH-1,6);ctx.fill();
     ctx.fillStyle=u.acted&&u.side==='hero'?'#6d5c48':u.color;
     ctx.beginPath();ctx.arc(X+27,ry-4,5.5,0,7);ctx.fill();
     ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=1;ctx.stroke();
-    text(u.name+(u.boss?'  ★':''),X+42,ry,14,
+    text(u.name+(u.boss?'  ★':''),X+42,ry,order.length>13?12.5:14,
       u.acted&&u.side==='hero'?'#8d7b63':'#f5e9d5',u.boss,'left','system-ui');
     const frac=Math.max(0,u.hp/u.maxHp);
     ctx.fillStyle='rgba(0,0,0,0.55)';rr(X+318,ry-11,62,8,4);ctx.fill();
     ctx.fillStyle=frac>0.4?'#8bc34a':'#ff5252';
     if(frac>0){rr(X+318,ry-11,Math.max(6,62*frac),8,4);ctx.fill()}
     text(u.hp+'/'+u.maxHp,X+432,ry,13,'#e8dcc4',false,'right','system-ui')});
-  let y=152+Math.min(order.length,13)*21+16;
+  let y=152+Math.min(order.length,17)*(order.length>13?16.5:21)+14;
   ctx.strokeStyle='rgba(232,179,75,0.3)';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(X+16,y-8);ctx.lineTo(X+436,y-8);ctx.stroke();
   const u=sel||hover;
@@ -511,12 +542,12 @@ function drawPanel(){
     chip(X+262,y,'MOVE',C.effMove(state,u)+'', '#ffe082');
     chip(X+344,y,'RANGE',C.effRange(state,u).join('-'), '#ce93d8');
     y+=52;
-    if(cls){y=wrap(cls.desc,X+18,y+6,416,14,'#d8c8a8',19);y+=2;
+    if(cls){if(order.length<=13){y=wrap(cls.desc,X+18,y+6,416,14,'#d8c8a8',19);y+=2}
       const ready=u.cd===0;
-      ctx.fillStyle=ready?'rgba(255,213,79,0.14)':'rgba(255,255,255,0.05)';
+      if(order.length<=13){ctx.fillStyle=ready?'rgba(255,213,79,0.14)':'rgba(255,255,255,0.05)';
       rr(X+14,y-15,424,26,8);ctx.fill();
       text('★ Special: '+cls.special+(ready?' — READY, press S':' — ready in '+u.cd),
-        X+24,y+3,14,ready?'#ffe082':'#9a8a70',true,'left','system-ui');y+=24}
+        X+24,y+3,14,ready?'#ffe082':'#9a8a70',true,'left','system-ui');y+=24}}
     if(sel&&u.side==='foe'&&C.targets(state,sel).includes(u)){
       const f=C.forecast(state,sel,u);
       ctx.fillStyle='rgba(255,60,50,0.16)';rr(X+14,y-15,424,28,8);ctx.fill();
@@ -548,15 +579,15 @@ function drawValid(){
    'Method: greedy bot plays full campaigns through the SAME core.js rules',
    'as this browser game; 100 seeds per difficulty, deterministic RNG.',
    '',
-   'Results (bot, last run):  Story 100/100 campaigns · Normal 33/100 ·',
-   'Hard 8/100.  Per-map (Normal, no relics): 100, 100, 35, 22, 90, 0 /100',
+   'Results (bot, last run):  Story 99/100 campaigns · Normal 54/100 ·',
+   'Hard 38/100.  Per-map (Normal, no relics): 100, 80, 83, 0, 1, 0 /100',
    '— later maps are meant to be beaten WITH drafted relics.',
    '',
-   'Ablations (Normal, 100 seeds): no relic draft 0/100 · no terrain 0/100',
-   'vs full game 33/100 — relics and terrain are load-bearing, not decoration.',
+   'Ablations (Normal, 100 seeds): no relic draft 0/100 · no specials 0/100',
+   'vs full game 54/100 — relics and specials are load-bearing, not decoration.',
    '',
-   'Baseline: v1 balance bot won 0/60 campaigns (too hard); v2 93/100',
-   '(too easy); v3 shipped at 33/100. Ledger in README.',
+   'Baseline: 5-class v8 bot won 33/100 Normal; 8-class v9 (more foes,',
+   'enemy x1.18) wins 54/100. Ledger in README.',
    '',
    'Limits: the bot is greedy (focus-fire, no kiting); a human using',
    'specials, terrain and draft choices should beat the bot rate.',
@@ -566,18 +597,20 @@ function drawValid(){
   button(540,586,200,48,'CLOSE',()=>{showValid=false},'#8a4b2a',true);
 }
 const RULE_STEPS=[
- {t:'1 · GOAL — TUJUAN',en:['Clear 6 maps in a row. On boss maps, defeat the ★ BOSS.','If all 5 heroes fall, the campaign ends.'],
-  id:['Selesaikan 6 peta berurutan. Di peta boss, kalahkan ★ BOSS.','Kalau 5 hero tumbang semua, permainan selesai.'],v:'goal'},
+ {t:'1 · GOAL — TUJUAN',en:['Clear 6 maps in a row. On boss maps, defeat the ★ BOSS.','If all 8 heroes fall, the campaign ends.'],
+  id:['Selesaikan 6 peta berurutan. Di peta boss, kalahkan ★ BOSS.','Kalau 8 hero tumbang semua, permainan selesai.'],v:'goal'},
  {t:'2 · MOVE — BERGERAK',en:['Click a hero (ivory chess piece), then click a BLUE tile to move.','Each hero moves and acts once per turn.'],
   id:['Klik hero (bidak catur terang), lalu klik petak BIRU untuk jalan.','Tiap hero jalan + beraksi 1× per giliran.'],v:'move'},
- {t:'3 · ATTACK & HEAL — SERANG & SEMBUHKAN',en:['RED corners = enemy in range. Hover to see the FORECAST:','damage, crit %, counter-attack and ☠ LETHAL before you commit.','GREEN corners = ally the Cleric can heal.'],
-  id:['Sudut MERAH = musuh dalam jangkauan. Arahkan kursor untuk FORECAST:','damage, crit %, serangan balasan, dan ☠ LETHAL sebelum menyerang.','Sudut HIJAU = teman yang bisa disembuhkan Cleric.'],v:'attack'},
+ {t:'3 · ATTACK & HEAL — SERANG & SEMBUHKAN',en:['RED corners = enemy in range. Hover to see the FORECAST:','damage, crit %, counter-attack and ☠ LETHAL before you commit.','GREEN corners = ally the Cleric/Druid can heal.'],
+  id:['Sudut MERAH = musuh dalam jangkauan. Arahkan kursor untuk FORECAST:','damage, crit %, serangan balasan, dan ☠ LETHAL sebelum menyerang.','Sudut HIJAU = teman yang bisa disembuhkan Cleric/Druid.'],v:'attack'},
  {t:'4 · SPECIAL & END TURN — SPESIAL & AKHIRI',en:['★ SPECIAL (key S) when READY — each class has its own.','Click the hero again to WAIT. Press END TURN (E) when done;','then every enemy moves and attacks.'],
   id:['★ SPECIAL (tombol S) saat READY — tiap kelas beda jurus.','Klik hero sekali lagi untuk MENUNGGU. Tekan END TURN (E) bila selesai;','lalu semua musuh bergerak dan menyerang.'],v:'special'},
  {t:'5 · TERRAIN — MEDAN',en:['Forest & Fort: +DEF (Fort also heals). Mountain: +DEF and','+1 Archer range. River: impassable — use the Bridge.','Lava: burns 4 HP at turn end. Check the ◆ chip, bottom-left.'],
   id:['Hutan & Benteng: +DEF (Benteng juga menyembuhkan). Gunung: +DEF','dan +1 jangkauan Archer. Sungai: tidak bisa dilewati — pakai Jembatan.','Lava: membakar 4 HP di akhir giliran. Cek chip ◆ di kiri bawah.'],v:'terrain'},
- {t:'6 · RELICS & PIECES — RELIK & BIDAK',en:['After each map, draft 1 of 3 relics — they stack all campaign.','Knight=horse · Archer=bishop · Mage=queen · Cleric=king · Rogue=pawn.','Dark pieces are enemies. Keys: arrows+Enter, E, S, Esc, H = rules.'],
-  id:['Sesudah tiap peta, pilih 1 dari 3 relik — menumpuk sepanjang campaign.','Knight=kuda · Archer=gajah · Mage=menteri · Cleric=raja · Rogue=pion.','Bidak gelap = musuh. Tombol: panah+Enter, E, S, Esc, H = rules.'],v:'pieces'},
+ {t:'6 · RELICS & PIECES — RELIK & BIDAK',en:['After each map, draft 1 of 3 relics — they stack all campaign.','Knight/Lancer=horse · Archer/Druid=bishop · Mage=queen · Cleric=king',
+   'Rogue=pawn · Paladin=rook. 8 classes, 8 specials.','Dark pieces are enemies. Keys: arrows+Enter, E, S, Esc, H = rules.'],
+  id:['Sesudah tiap peta, pilih 1 dari 3 relik — menumpuk sepanjang campaign.','Knight/Lancer=kuda · Archer/Druid=gajah · Mage=menteri · Cleric=raja',
+   'Rogue=pion · Paladin=benteng. 8 kelas, 8 jurus spesial.','Bidak gelap = musuh. Tombol: panah+Enter, E, S, Esc, H = rules.'],v:'pieces'},
 ];
 let showRules=false,rulesStep=0;
 function fakeUnit(kind,side='hero',boss=false){
@@ -591,8 +624,8 @@ function rulesVisual(v){
   ctx.strokeStyle='rgba(232,179,75,0.4)';ctx.lineWidth=1.4;rr(X,Y,300,300,14);ctx.stroke();
   const cx=X+150,cy=Y+150;
   if(v==='goal'){drawFigure(fakeUnit('emberking','foe',true),cx,cy-40,1.5);
-    ['knight','archer','mage','cleric','rogue'].forEach((k,i)=>
-      drawFigure(fakeUnit(k),X+52+i*50,cy+92,0.82));
+    ['knight','archer','mage','cleric','rogue','paladin','lancer','druid'].forEach((k,i)=>
+      drawFigure(fakeUnit(k),X+30+i*35,cy+92,0.62));
     text('★ BOSS',cx,cy-118,16,'#ffcc80',true,'center')}
   else if(v==='move'||v==='attack'){
     for(let gy=0;gy<4;gy++)for(let gx=0;gx<4;gx++){
@@ -617,9 +650,9 @@ function rulesVisual(v){
       ctx.fillStyle=r[1];rr(X+36,ty,44,44,8);ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,0.3)';rr(X+36,ty,44,44,8);ctx.stroke();
       text(r[0],X+96,ty+29,16,'#f5e9d5',true,'left','system-ui')})}
-  else{['knight','archer','mage','cleric','rogue'].forEach((k,i)=>{
-      drawFigure(fakeUnit(k),X+52+i*50,Y+104,0.95);
-      text(C.CLASSES[k].name,X+52+i*50,Y+152,11.5,'#ffe082',true,'center','system-ui')});
+  else{['knight','archer','mage','cleric','rogue','paladin','lancer','druid'].forEach((k,i)=>{
+      drawFigure(fakeUnit(k),X+30+i*35,Y+104,0.72);
+      text(C.CLASSES[k].name.slice(0,4),X+30+i*35,Y+148,10,'#ffe082',true,'center','system-ui')});
     drawFigure(fakeUnit('grunt','foe'),cx-56,Y+228,0.95);
     drawFigure(fakeUnit('brute','foe'),cx+56,Y+228,0.95);
     text('dark = enemy',cx,Y+282,15,'#ffab91',true,'center','system-ui')}
@@ -649,10 +682,11 @@ function drawRules(){
 }
 function drawMenu(){
   // hero medallions row
-  const kinds=['knight','archer','mage','cleric','rogue'];
+  drawDuskBanners();
+  const kinds=['knight','archer','mage','cleric','rogue','paladin','lancer','druid'];
   kinds.forEach((k,i)=>{
     const fake={kind:k,side:'hero',color:C.CLASSES[k].color,acted:false,boss:false,shield:0};
-    drawFigure(fake,440+i*100,118,1.05)});
+    drawFigure(fake,353+i*82,118,0.98)});
   const tg=ctx.createLinearGradient(340,0,940,0);
   tg.addColorStop(0,'#ffd54f');tg.addColorStop(0.55,'#ffb74d');tg.addColorStop(1,'#ff7043');
   ctx.save();ctx.shadowColor='rgba(255,110,30,0.55)';ctx.shadowBlur=22;
@@ -662,9 +696,9 @@ function drawMenu(){
   ctx.beginPath();ctx.moveTo(430,308);ctx.lineTo(600,308);ctx.moveTo(680,308);ctx.lineTo(850,308);ctx.stroke();
   ctx.fillStyle='#ffb74d';ctx.save();ctx.translate(640,308);ctx.rotate(Math.PI/4);
   ctx.fillRect(-6,-6,12,12);ctx.restore();
-  text('6 maps · 5 classes · 6 enemy kinds · 3 bosses · 18 relics · 7 terrains',
+  text('6 maps · 8 classes · 6 enemy kinds · 3 bosses · 18 relics · 7 terrains',
     640,340,21,'#f5e9d5',true,'center','system-ui');
-  text('Lead five heroes across the burning ford to the Ember King\'s throne.',
+  text('Lead eight heroes across the burning ford to the Ember King\'s throne.',
     640,368,17,'#cbb489',false,'center','system-ui');
   text('Move on blue, strike red, heal green. Draft a relic after every map.',
     640,392,17,'#cbb489',false,'center','system-ui');
@@ -676,7 +710,7 @@ function drawMenu(){
   button(644,556,196,54,'? HOW TO PLAY',()=>{showRules=true;rulesStep=0},'#6a4a1e');
   text('Mouse or arrows+Enter · E end turn · S special · Esc cancel',
     640,642,15,'#9a8a70',false,'center','system-ui');
-  text('Validation bot: Normal 33/100 campaigns · no-relic ablation 0/100 (VALIDATION in game)',
+  text('Validation bot: Normal 54/100 campaigns · no-relic ablation 0/100 (VALIDATION in game)',
     640,668,14,'#9a8a70',false,'center','system-ui');
 }
 function drawDraft(){
@@ -791,7 +825,7 @@ addEventListener('keydown',e=>{
 const shot=params.get('shot');
 if(shot==='cover'){diff='normal';newCampaign(false);
   state=C.createGame({mapIdx:3,difficulty:'normal',seed:99,relics:['blade','boots','eye']});
-  const pos={knight:[5,2],rogue:[5,3],mage:[4,4],cleric:[4,2],archer:[5,5]};
+  const pos={knight:[5,2],rogue:[5,3],mage:[4,4],cleric:[4,2],archer:[5,5],paladin:[5,1],lancer:[4,3],druid:[4,5]};
   for(const u of state.units)if(pos[u.kind]){[u.x,u.y]=pos[u.kind]}
   sel=state.units.find(u=>u.kind==='rogue');cursor={x:6,y:3};
   hover=state.units.find(u=>u.kind==='brute');

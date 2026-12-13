@@ -1,7 +1,7 @@
 // Validation: greedy bot through the same core.js the browser uses.
 import * as C from './game/src/core.js';
 let fail=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
-ok(C.CONTENT.maps>=5&&C.CONTENT.bosses>=2&&C.CONTENT.relics>=12,
+ok(C.CONTENT.maps>=5&&C.CONTENT.classes>=8&&C.CONTENT.bosses>=2&&C.CONTENT.relics>=12,
   `scope dense: ${JSON.stringify(C.CONTENT)}`);
 for(const d of ['story','normal','hard']){
   let w=0,maps=0;for(let s=1;s<=100;s++){const r=C.simCampaign(s,{difficulty:d});w+=r.win;maps+=r.mapsCleared}
@@ -9,8 +9,8 @@ for(const d of ['story','normal','hard']){
 }
 let w=0;for(let s=1;s<=100;s++)w+=C.simCampaign(s,{draft:false}).win;
 console.log(`ablation no-draft: ${w}/100`);
-w=0;for(let s=1;s<=100;s++)w+=C.simCampaign(s,{noTerrain:true}).win;
-console.log(`ablation no-terrain: ${w}/100`);
+w=0;for(let s=1;s<=100;s++)w+=C.simCampaign(s,{noSpecials:true}).win;
+console.log(`ablation no-specials: ${w}/100`);
 for(let m=0;m<C.MAPS.length;m++){let mw=0,t=0;
   for(let s=1;s<=100;s++){const r=C.simMap(m,s);mw+=r.win;t+=r.turns}
   console.log(`map ${m+1} ${C.MAPS[m].name}: ${mw}/100 avgTurns ${(t/100).toFixed(1)}`)}
