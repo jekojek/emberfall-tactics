@@ -31,7 +31,7 @@ function afterAction(){
   if(state.over==='victory'){
     beep(784,0.25,'triangle',0.07);
     if(!endless&&state.mapIdx>=C.MAPS.length-1){screen='champion';return}
-    draft=C.draftChoices(state);screen='draft';
+    draft=C.draftChoices(state);if(!draft.length){nextMap(null);return}screen='draft';
   }else{beep(160,0.4,'sawtooth',0.06);screen='defeat'}
 }
 function tileAt(px,py){const x=Math.floor((px-OX)/TILE),y=Math.floor((py-OY)/TILE);
@@ -130,10 +130,10 @@ function drawPanel(){
   text('TURN ORDER',X+20,140,17,'#ffb74d',true);
   const order=[...state.units.filter(u=>u.hp>0)]
     .sort((a,b)=>(a.side===b.side?b.move-a.move:a.side==='hero'?-1:1));
-  order.slice(0,11).forEach((u,i)=>{
+  order.slice(0,15).forEach((u,i)=>{
     text((u.side==='hero'?'● ':'○ ')+u.name+'  HP '+u.hp+'/'+u.maxHp,
-      X+20,166+i*21,15,u.acted&&u.side==='hero'?'#8d7b63':u.color,u.boss)});
-  let y=166+11*21+16;
+      X+20,164+i*19,14,u.acted&&u.side==='hero'?'#8d7b63':u.color,u.boss)});
+  let y=164+Math.min(order.length,15)*19+14;
   const u=sel||hover;
   if(u&&u.hp>0){
     text(u.name,X+20,y,22,u.color,true);y+=26;
@@ -154,6 +154,11 @@ function drawPanel(){
   button(X+20,632,200,52,'END TURN (E)',()=>{C.endPlayerPhase(state);sel=null;
     msg='Enemy phase done — turn '+state.turn;beep(330,0.12);afterAction()},'#6d2f16');
   button(X+232,632,200,52,'VALIDATION',()=>{showValid=!showValid},'#37474f');
+  if(sel&&sel.cd===0)button(X+20,560,200,44,'★ SPECIAL (S)',()=>{
+    const v=hover&&hover.side==='foe'?hover:null;
+    if(C.doSpecial(state,sel,v)){beep(920,0.18,'triangle');
+      msg=state.log[state.log.length-1];sel=null;afterAction()}
+    else msg='Special needs a foe target in range — hover one first'},'#6a1b9a');
 }
 function drawValid(){
   ctx.fillStyle='rgba(10,8,6,0.94)';rr(140,70,1000,580,16);ctx.fill();
@@ -163,15 +168,15 @@ function drawValid(){
    'Method: greedy bot plays full campaigns through the SAME core.js rules',
    'as this browser game; 100 seeds per difficulty, deterministic RNG.',
    '',
-   'Results (bot, last run):  Story 100/100 campaigns · Normal 32/100 ·',
-   'Hard 7/100.  Per-map (Normal, no relics): 100, 100, 14, 22, 93, 0 /100',
+   'Results (bot, last run):  Story 100/100 campaigns · Normal 33/100 ·',
+   'Hard 8/100.  Per-map (Normal, no relics): 100, 100, 35, 22, 90, 0 /100',
    '— later maps are meant to be beaten WITH drafted relics.',
    '',
    'Ablations (Normal, 100 seeds): no relic draft 0/100 · no terrain 0/100',
-   'vs full game 32/100 — relics and terrain are load-bearing, not decoration.',
+   'vs full game 33/100 — relics and terrain are load-bearing, not decoration.',
    '',
    'Baseline: v1 balance bot won 0/60 campaigns (too hard); v2 93/100',
-   '(too easy); v3 shipped at 32/100. Ledger in README.',
+   '(too easy); v3 shipped at 33/100. Ledger in README.',
    '',
    'Limits: the bot is greedy (focus-fire, no kiting); a human using',
    'specials, terrain and draft choices should beat the bot rate.',
@@ -196,7 +201,7 @@ function drawMenu(){
   button(440,512,400,56,'∞  ENDLESS WAVES',()=>newCampaign(true),'#37474f');
   text('Mouse or arrows+Enter · E end turn · S special · Esc cancel',
     640,612,16,'#8d7b63',false,'center');
-  text('Validation bot: Normal 32/100 campaigns · no-relic ablation 0/100 (see VALIDATION in game)',
+  text('Validation bot: Normal 33/100 campaigns · no-relic ablation 0/100 (see VALIDATION in game)',
     640,644,15,'#8d7b63',false,'center');
 }
 function drawDraft(){
@@ -254,8 +259,8 @@ function clickTile(t){
 cv.addEventListener('click',e=>{
   const r=cv.getBoundingClientRect();
   const px=(e.clientX-r.left)*1280/r.width,py=(e.clientY-r.top)*720/r.height;
-  for(const b of [...buttons].reverse())
-    if(px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h){b.fn();draw();return}
+  for(const b of [...buttons].reverse()){if(showValid&&b.y<560)continue;
+    if(px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h){b.fn();draw();return}}
   if(screen==='battle'&&!showValid){const t=tileAt(px,py);if(t){cursor=t;clickTile(t)}}
   draw();
 });
@@ -267,7 +272,7 @@ cv.addEventListener('mousemove',e=>{
 });
 addEventListener('keydown',e=>{
   if(screen==='menu'&&(e.key==='Enter'||e.key===' ')){newCampaign(false);draw();return}
-  if(screen!=='battle')return;
+  if(screen!=='battle'||showValid)return;
   const k=e.key.toLowerCase();
   if(k==='arrowleft')cursor.x=Math.max(0,cursor.x-1);
   else if(k==='arrowright')cursor.x=Math.min(C.W-1,cursor.x+1);

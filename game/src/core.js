@@ -82,9 +82,12 @@ export function createGame(opts={}){
   const spots=[[1,1],[1,5],[0,3],[1,3],[0,1]];
   ['knight','archer','mage','cleric','rogue'].forEach((k,i)=>s.units.push(mkUnit(k,spots[i][0],spots[i][1],'hero',s)));
   let foes=map.foes;
-  if(s.endless){foes=[];const kinds=Object.keys(ENEMIES);
-    for(let i=0;i<Math.min(4+s.wave,9);i++)foes.push([kinds[Math.floor(rng(s)*kinds.length)],7+Math.floor(rng(s)*3),Math.floor(rng(s)*H)]);
-    if(s.wave%3===0)foes.push([Object.keys(BOSSES)[s.wave/3%3|0],8,3]);}
+  if(s.endless){foes=[];const kinds=Object.keys(ENEMIES);const used=new Set();
+    if(s.wave%3===0){foes.push([Object.keys(BOSSES)[s.wave/3%3|0],8,3]);used.add('8,3')}
+    for(let i=0;i<Math.min(4+s.wave,9);i++){let x,y,tries=0;
+      do{x=7+Math.floor(rng(s)*3);y=Math.floor(rng(s)*H)}while(used.has(x+','+y)&&++tries<20);
+      if(used.has(x+','+y))continue;used.add(x+','+y);
+      foes.push([kinds[Math.floor(rng(s)*kinds.length)],x,y])}}
   for(const [k,x,y] of foes){ if(unitAt(s,x,y))continue; s.units.push(mkUnit(k,x,y,'foe',s)); }
   s.log.push(map.name+' — '+map.goal);
   return s;
@@ -121,7 +124,7 @@ export function healTargets(s,u){if(u.kind!=='cleric'&&!u.healer)return[];
   const [lo,hi]=effRange(s,u);
   return s.units.filter(v=>v.hp>0&&v.side===u.side&&v.hp<v.maxHp&&dist(u,v)<=hi)}
 export function forecast(s,u,v){const base=Math.max(1,effAtk(s,u)-effDef(s,v));
-  const crit=u.side==='hero'?s.mods.crit:5;
+  const crit=u.side==='hero'?s.mods.crit+(u.kind==='rogue'?15:0):5;
   return {dmg:base,critDmg:Math.round(base*1.5),crit,lethal:base>=v.hp+v.shield}}
 function hurt(s,v,dmg,src){
   if(v.shield>0){const ab=Math.min(v.shield,dmg);v.shield-=ab;dmg-=ab}
@@ -147,7 +150,7 @@ export function doAttack(s,u,v){
   u.acted=true;checkEnd(s);return {dealt,crit};
 }
 export function doHeal(s,u,v){if(u.acted||!healTargets(s,u).includes(v))return false;
-  const n=12+(u.side==='hero'?s.mods.heal:0);v.hp=Math.min(v.maxHp,v.hp+n);
+  const n=Math.min(12+(u.side==='hero'?s.mods.heal:0),v.maxHp-v.hp);v.hp+=n;
   s.log.push(u.name+' heals '+v.name+' +'+n);u.acted=true;return true}
 export function doSpecial(s,u,v){
   if(u.acted||u.cd>0)return false;
@@ -162,7 +165,7 @@ export function doSpecial(s,u,v){
       hurt(s,t,Math.max(1,effAtk(s,u)+4-effDef(s,t)),u);
     s.log.push('Ember Nova!')}
   else if(u.kind==='cleric'){healParty(s,14+s.mods.heal);s.log.push('Dawn Prayer heals the party')}
-  else if(u.kind==='rogue'){if(!v||v.hp<=0||v.side===u.side)return false;
+  else if(u.kind==='rogue'){if(!v||v.hp<=0||v.side===u.side||dist(u,v)>4)return false;
     const spots=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[v.x+dx,v.y+dy])
       .filter(([x,y])=>tile(s,x,y)&&T[tile(s,x,y)].cost<50&&!unitAt(s,x,y));
     if(!spots.length)return false;[u.x,u.y]=spots[0];u.moved=true;
@@ -193,7 +196,9 @@ function aiAct(s,u){
     for(const t of reachable(s,u).values()){
       const d=Math.min(...heroes.map(h=>Math.abs(h.x-t.x)+Math.abs(h.y-t.y)));
       const defB=s.noTerrain?0:T[tile(s,t.x,t.y)].def;
-      const score=d*10-defB; if(score<bestScore){bestScore=score;best=t}}
+      const [lo,hi]=effRange(s,u);
+      const inRange=heroes.some(h=>{const dd=Math.abs(h.x-t.x)+Math.abs(h.y-t.y);return dd>=lo&&dd<=hi});
+      const score=(inRange?-100:0)+d*10-defB; if(score<bestScore){bestScore=score;best=t}}
     if(best)doMove(s,u,best.x,best.y);
     ts=targets(s,u);
   }

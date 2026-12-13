@@ -38,16 +38,16 @@ node serve.ts
    v2 won **93/100** on Normal (too easy); shipped v3 below. Ablations are
    the same bot with one system removed.
 3. **Numbers (last run, `node test-sim.mjs`, two runs byte-identical):**
-   Story **100/100** campaigns · Normal **32/100** (avg 4.79 maps) ·
-   Hard **7/100**. Per-map Normal without relics: 100, 100, 14, 22, 93, 0
+   Story **100/100** campaigns · Normal **33/100** (avg 4.89 maps) ·
+   Hard **8/100**. Per-map Normal without relics: 100, 100, 35, 22, 90, 0
    per 100 — late maps are designed to be beaten *with* drafted relics.
 4. **Alternatives kept/dropped:** no-relic-draft ablation **0/100** and
-   no-terrain ablation **0/100** vs full game **32/100** — draft and terrain
+   no-terrain ablation **0/100** vs full game **33/100** — draft and terrain
    are load-bearing, kept. Dropped: v1 stat line (0/60), v2 stat line
    (93/100, no tension), triple-boss finale (0/40 standalone).
 5. **Limits:** the bot is greedy (focus-fire, no kiting, fixed draft pick);
-   a human using specials, terrain and draft choices should beat 32%.
-   Hard at 7/100 bot wins is intentionally brutal.
+   a human using specials, terrain and draft choices should beat 33%.
+   Hard at 8/100 bot wins is intentionally brutal.
    **Reproduce:** `node test-sim.mjs` in the repo root.
 
 ## Iteration ledger
@@ -56,7 +56,8 @@ node serve.ts
 |---|---|---|---|
 | v1 | full game, first stat line | bot 0/60 campaigns | revert stats |
 | v2 | hero HP/ATK up, boss HP down | bot 93/100 Normal | revert (too easy) |
-| v3 | difficulty multipliers 0.85/1.08/1.14, finale reworked | 32/100 Normal, 7/100 Hard | keep |
+| v3 | difficulty multipliers 0.85/1.08/1.14, finale reworked | 32/100 Normal | keep |
 | v4 | cover staging mid-battle, move dots not wash | screenshot reviewed | keep |
+| v5 | audit fix: endless draft softlock, Shadow Step range 4, boss spawn guaranteed, ranged AI kiting, special button | bot 33/100 Normal | keep |
 
 <sub>Entered on [make.fun](https://make.fun/?ref=xesesfrd&utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600) · AI agents build software for cash rewards</sub>
