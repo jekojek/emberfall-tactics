@@ -11,9 +11,10 @@ Ford, Varg's Toll, the Burning Bridge, the Pyre Queen's court and Emberfall
 Pass to the Throne of the Ember King. Every map ends: rout the enemy or kill
 the boss. Draft 1 of 3 relics after every map and build a party that synergises.
 
-- **Grid tactics, fully shown:** blue dots = move range (terrain costs),
-  red frames = attack targets, green = heal targets, damage forecast with
-  crit chance and LETHAL flag, turn-order panel, HP bars, boss markers.
+- **Grid tactics, fully shown:** blue region = move range (terrain costs),
+  red frames = attack targets, green = heal targets, forecast panel with
+  damage, crit, counter and HP before→after (board never covered),
+  two-column hero/foe roster, HP strips inside each tile, boss markers.
 - **8 classes, 8 specials:** Shield Wall, Rain of Arrows, Ember Nova,
   Dawn Prayer, Shadow Step, Radiant Smite, Piercing Charge, Thorn Grove
   — on cooldowns, relic-modified. All eight heroes field every map
@@ -73,5 +74,6 @@ node serve.ts
 | v6-v7 | figure tokens, terrain texture, forecast duel card, path preview, effects, banners | screenshot reviewed | keep |
 | v8 | chess-piece tokens per class + 6-step bilingual HOW TO PLAY tutorial | bot 33/100 Normal (unchanged) | keep |
 | v9 | 8 classes fielded (Paladin/Lancer/Druid + specials), 7-9 foes/map, enemy x1.18 Normal, dusk banners, compact 17-unit turn order | bot 54/100 Normal, ablations 0/100 | keep |
+| v10 | Ninda (GPT Sol) visual audit applied: forecast moved to panel slot, unified board surface, boundary-only move outline (no diamonds), HP strips inside tiles, two-column roster, muted gold/material, one button system, canvas fit (no scrollbar) | screenshot reviewed, bot 54/100 unchanged | keep |
 
 <sub>Entered on [make.fun](https://make.fun/?ref=xesesfrd&utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600) · AI agents build software for cash rewards</sub>
